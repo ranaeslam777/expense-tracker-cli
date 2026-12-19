@@ -1,9 +1,13 @@
+from db import DB_PATH, add_expense, get_all, get_db, totals_by_category
+
+
 class Expense:
-    def __init__(self, date, category, description, amount):
+    def __init__(self, date, category, amount, description, expense_id=None):
+        self.id = expense_id
         self.date = date.strip()
         self.category = category.strip().title()
-        self.description = description.strip()
         self.amount = float(amount)
+        self.description = description.strip()
 
     def __str__(self):
         return (
@@ -13,27 +17,29 @@ class Expense:
 
 
 class ExpenseTracker:
-    def __init__(self, expenses=None):
-        self.expenses = list(expenses) if expenses is not None else []
+    def __init__(self, db_path=DB_PATH):
+        self.db_path = db_path
+        conn = get_db(self.db_path)
+        conn.close()
 
-    def add_expense(self, expense):
-        self.expenses.append(expense)
+    def get_expenses(self):
+        rows = get_all(self.db_path)
+        return [
+            Expense(
+                date=r["date"],
+                category=r["category"],
+                amount=r["amount"],
+                description=r["description"],
+                expense_id=r["id"],
+            )
+            for r in rows
+        ]
 
-    def total_spent(self):
-        return sum(item.amount for item in self.expenses)
+    def add(self, date, category, amount, description):
+        add_expense(date, category, amount, description, self.db_path)
 
-    def totals_by_category(self):
-        totals = {}
-        for item in self.expenses:
-            category = item.category.strip().title()
-            totals[category] = totals.get(category, 0.0) + item.amount
-        return totals
+    def totals(self, month=None):
+        return totals_by_category(month=month, db_path=self.db_path)
 
-    def biggest_expense(self):
-        if not self.expenses:
-            return None
-        return max(self.expenses, key=lambda item: item.amount)
-
-    def search_by_description(self, keyword):
-        query = keyword.strip().lower()
-        return [item for item in self.expenses if query in item.description.lower()]
+    def total_spent(self, month=None):
+        return sum(self.totals(month=month).values())
