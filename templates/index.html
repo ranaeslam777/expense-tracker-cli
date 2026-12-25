@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Expense Dashboard</title>
+</head>
+
+<body>
+    <h1>Expense Dashboard</h1>
+    <p><a href="/expenses">View all expenses & add new</a></p>
+
+    <h2>Total Spent: {{ "%.2f"|format(total_spent) }}</h2>
+
+    <table border="1" cellpadding="6">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for category, total in totals.items() %}
+            <tr>
+                <td>{{ category }}</td>
+                <td>{{ "%.2f"|format(total) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No expenses yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+
+</html>
